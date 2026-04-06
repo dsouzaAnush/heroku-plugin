@@ -1,0 +1,13 @@
+name: deploy-to-heroku
+description: Deploy applications to Heroku with safe, read-only inspection first. Use when the agent needs to assess Heroku readiness, choose between Heroku Git and container deployment, create or target an app, wire a Heroku remote, or perform a controlled Heroku deployment.
+plugin: heroku-plugin
+upstream_repo: https://github.com/dsouzaAnush/heroku-skills
+upstream_path: skills/deploy-to-heroku
+path_patterns:
+  - "**/Procfile"
+  - "**/app.json"
+  - "**/heroku.yml"
+tags:
+  - heroku
+  - deploy
+  - to

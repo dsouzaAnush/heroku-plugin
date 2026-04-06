@@ -1,0 +1,13 @@
+name: heroku-applink-connections
+description: Set up and manage Heroku AppLink org connections and JWT authorizations for Salesforce or Data Cloud. Use when the agent needs to provision the Heroku AppLink add-on, install the AppLink CLI plugin, inspect AppLink connection setup, review connection prerequisites or connection state, connect Salesforce orgs, create JWT authorizations, review trusted org connection security, or reason about environment mapping for AppLink connections on Heroku.
+plugin: heroku-plugin
+upstream_repo: https://github.com/dsouzaAnush/heroku-skills
+upstream_path: skills/heroku-applink-connections
+path_patterns:
+  - "**/Procfile"
+  - "**/app.json"
+  - "**/heroku.yml"
+tags:
+  - heroku
+  - applink
+  - connections

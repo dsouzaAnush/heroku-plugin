@@ -1,0 +1,43 @@
+{
+  "name": "heroku-plugin",
+  "version": "0.1.0",
+  "description": "Heroku platform plugin with synced Heroku skills, operational commands, platform conventions, and agent-friendly guidance for deployment, data services, Salesforce integrations, and app operations.",
+  "author": {
+    "name": "Anush Dsouza",
+    "url": "https://github.com/dsouzaAnush"
+  },
+  "homepage": "https://github.com/dsouzaAnush/heroku-plugin",
+  "repository": "https://github.com/dsouzaAnush/heroku-plugin",
+  "license": "MIT",
+  "keywords": [
+    "heroku",
+    "platform",
+    "deployment",
+    "postgres",
+    "redis",
+    "salesforce",
+    "applink",
+    "connect",
+    "slack",
+    "ops"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Heroku Plugin",
+    "shortDescription": "Heroku platform skills and workflows",
+    "longDescription": "Heroku platform plugin with official Heroku brand assets, synced Heroku skills, operational commands, and agent-friendly guidance for deployment, data services, and Salesforce integrations.",
+    "developerName": "Anush Dsouza",
+    "category": "Developer Tools",
+    "capabilities": ["Knowledge", "Write"],
+    "websiteURL": "https://github.com/dsouzaAnush/heroku-plugin",
+    "defaultPrompt": [
+      "Review this Heroku app and tell me the safest next step.",
+      "Use the right Heroku skill for this deployment or data task.",
+      "Inspect this Heroku app before we change production."
+    ],
+    "brandColor": "#D7BFF2",
+    "composerIcon": "./assets/heroku-mark-dark-rgb.svg",
+    "logo": "./assets/heroku-logo-dark-rgb.svg"
+  }
+}

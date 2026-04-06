@@ -1,0 +1,12 @@
+name: heroku-postgres
+description: Operate Heroku Postgres with a safe inspection-first workflow. Use when the agent needs to provision, inspect, attach, promote, back up, restore, diagnose, or reason about credentials and data movement for Heroku Postgres.
+plugin: heroku-plugin
+upstream_repo: https://github.com/dsouzaAnush/heroku-skills
+upstream_path: skills/heroku-postgres
+path_patterns:
+  - "**/Procfile"
+  - "**/app.json"
+  - "**/heroku.yml"
+tags:
+  - heroku
+  - postgres

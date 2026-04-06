@@ -1,0 +1,13 @@
+name: heroku-managed-inference
+description: Use Heroku Managed Inference and Agents with the current Heroku AI workflow. Use when the agent needs to install or inspect the Heroku AI CLI plugin, provision Heroku inference model access, attach model resources, make test inference calls, or review Heroku-managed AI model operations.
+plugin: heroku-plugin
+upstream_repo: https://github.com/dsouzaAnush/heroku-skills
+upstream_path: skills/heroku-managed-inference
+path_patterns:
+  - "**/Procfile"
+  - "**/app.json"
+  - "**/heroku.yml"
+tags:
+  - heroku
+  - managed
+  - inference

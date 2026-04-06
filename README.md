@@ -1,0 +1,105 @@
+# heroku-plugin
+
+Standalone Heroku plugin repo with a synced `skills/` tree sourced from the sibling [heroku-skills](https://github.com/dsouzaAnush/heroku-skills) repository.
+
+This repo follows the same high-level split used by mature plugin ecosystems:
+
+- a portable upstream skills repo owns skill content
+- the plugin repo vendors selected skills into its own `skills/` directory
+- plugin-only metadata, commands, hooks, agents, and platform context live here
+
+## Layout
+
+```text
+.plugin/              Generic plugin metadata
+.codex-plugin/        Codex manifest for local/plugin installs
+assets/               Official Heroku logo assets for plugin clients
+agents/               Specialist agent prompts
+commands/             Slash-command style workflows
+hooks/                Lightweight plugin hook config and scripts
+scripts/              Sync, build, and validation tooling
+skills/               Synced Heroku skills with overlay + upstream structure
+tests/                Plugin repo tests
+heroku.md             Shared Heroku platform conventions and mental model
+```
+
+## Skill sync model
+
+Each skill in this repo uses an overlay plus upstream layout:
+
+```text
+skills/<skill-name>/
+├── overlay.yaml
+├── upstream/
+│   ├── SKILL.md
+│   ├── agents/
+│   ├── references/
+│   ├── scripts/
+│   └── assets/
+└── SKILL.md
+```
+
+- `overlay.yaml` is plugin-owned metadata
+- `upstream/` is copied from `../heroku-skills/skills/<skill-name>/`
+- `SKILL.md` is generated from the overlay frontmatter plus the upstream skill body
+
+## Commands
+
+Sync skills from the sibling source repo:
+
+```bash
+python3 scripts/sync_skills.py
+```
+
+Rebuild generated skill files without resyncing:
+
+```bash
+python3 scripts/build_skills.py
+```
+
+Validate the plugin repo:
+
+```bash
+python3 scripts/validate_plugin.py
+```
+
+Run tests:
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 -m pytest -q
+```
+
+## Commands and agents
+
+The plugin ships with focused command docs for common Heroku tasks:
+
+- `deploy`
+- `status`
+- `ops`
+- `data`
+- `salesforce`
+
+It also includes specialist agent prompts for:
+
+- deployment decisions
+- data operations
+- Salesforce integration work
+
+## Included skills
+
+The sync step currently vendors all skills from `heroku-skills`, including deployment, app ops, config vars, Postgres, key-value store, domains/TLS, add-ons, logging, pipelines, Managed Inference, AppLink, Heroku Connect, and Slack agent deployment.
+
+## Brand assets
+
+This repo includes the official Heroku wordmark and logo mark under [assets](/Users/anushdsouza/Developer/work/heroku-plugin/assets) and exposes them through the plugin manifests:
+
+- [`assets`](assets)
+- [`.plugin/plugin.json`](.plugin/plugin.json)
+- [`.codex-plugin/plugin.json`](.codex-plugin/plugin.json)
+
+The synced skills also vendor per-skill copies of the same official assets so skill-aware clients can render them from each skill directory.
+
+Follow Heroku's official brand guidance when reusing these files:
+
+- [Heroku Brand Guidelines](https://devcenter.heroku.com/articles/heroku-brand-guidelines)

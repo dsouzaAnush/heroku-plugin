@@ -1,0 +1,13 @@
+name: heroku-config-vars
+description: Manage Heroku config vars safely across environments. Use when the agent needs to inspect, compare, set, remove, or audit Heroku config vars, check `.env` parity, or reason about runtime versus build-time configuration on Heroku.
+plugin: heroku-plugin
+upstream_repo: https://github.com/dsouzaAnush/heroku-skills
+upstream_path: skills/heroku-config-vars
+path_patterns:
+  - "**/Procfile"
+  - "**/app.json"
+  - "**/heroku.yml"
+tags:
+  - heroku
+  - config
+  - vars
