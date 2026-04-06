@@ -1,5 +1,7 @@
 # heroku-plugin
 
+![Heroku logo](assets/heroku-logo-dark-rgb.svg)
+
 Standalone Heroku plugin repo with a synced `skills/` tree sourced from the sibling [heroku-skills](https://github.com/dsouzaAnush/heroku-skills) repository.
 
 This repo follows the same high-level split used by mature plugin ecosystems:
