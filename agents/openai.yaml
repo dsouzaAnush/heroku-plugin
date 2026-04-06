@@ -1,0 +1,7 @@
+interface:
+  display_name: "Heroku Plugin"
+  short_description: "Heroku platform skills and workflows"
+  icon_small: "./assets/heroku-mark-dark-rgb.svg"
+  icon_large: "./assets/heroku-logo-dark-rgb.svg"
+  brand_color: "#D7BFF2"
+  default_prompt: "Use Heroku Plugin to route Heroku deployment, data, ops, AI, Redis, Postgres, and integration work to the right skill."

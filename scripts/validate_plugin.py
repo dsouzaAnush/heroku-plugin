@@ -40,6 +40,49 @@ def validate_manifest(path: Path) -> None:
             raise RuntimeError(f"{path}: missing asset for interface.{asset_field}")
 
 
+def validate_root_agent_metadata() -> None:
+    metadata_path = ROOT / "agents" / "openai.yaml"
+    if not metadata_path.exists():
+        raise RuntimeError("agents/openai.yaml: missing root plugin metadata")
+
+    content = metadata_path.read_text()
+    for field in (
+        "display_name",
+        "short_description",
+        "icon_small",
+        "icon_large",
+        "brand_color",
+        "default_prompt",
+    ):
+        if f"{field}:" not in content:
+            raise RuntimeError(f"agents/openai.yaml: missing {field}")
+
+    for asset_name in ("heroku-mark-dark-rgb.svg", "heroku-logo-dark-rgb.svg"):
+        asset_path = ROOT / "assets" / asset_name
+        if not asset_path.exists():
+            raise RuntimeError(f"agents/openai.yaml: missing asset {asset_path}")
+
+
+def validate_local_marketplace() -> None:
+    marketplace_path = ROOT / ".agents" / "plugins" / "marketplace.json"
+    if not marketplace_path.exists():
+        raise RuntimeError(".agents/plugins/marketplace.json: missing local marketplace entry")
+
+    payload = json.loads(marketplace_path.read_text())
+    plugins = payload.get("plugins", [])
+    entry = next((plugin for plugin in plugins if plugin.get("name") == "heroku-plugin"), None)
+    if not entry:
+        raise RuntimeError(".agents/plugins/marketplace.json: missing heroku-plugin entry")
+
+    source = entry.get("source", {})
+    if source.get("source") != "local":
+        raise RuntimeError(".agents/plugins/marketplace.json: heroku-plugin source must be local")
+
+    resolved_root = (marketplace_path.parent / source.get("path", "")).resolve()
+    if resolved_root != ROOT.resolve():
+        raise RuntimeError(".agents/plugins/marketplace.json: heroku-plugin source path does not resolve to plugin root")
+
+
 def validate_skills() -> None:
     skill_dirs = [path for path in sorted(SKILLS_DIR.iterdir()) if path.is_dir()]
     if not skill_dirs:
@@ -117,6 +160,8 @@ def validate_hooks() -> None:
 def main() -> None:
     validate_manifest(ROOT / ".plugin" / "plugin.json")
     validate_manifest(ROOT / ".codex-plugin" / "plugin.json")
+    validate_root_agent_metadata()
+    validate_local_marketplace()
     validate_skills()
     validate_commands()
     validate_agents()

@@ -24,6 +24,18 @@ def test_plugin_manifest_exists() -> None:
     assert (ROOT / "assets" / "heroku-mark-dark-rgb.svg").exists()
 
 
+def test_root_agent_metadata_and_local_marketplace_exist() -> None:
+    metadata = (ROOT / "agents" / "openai.yaml").read_text()
+    assert 'display_name: "Heroku Plugin"' in metadata
+    assert 'icon_small: "./assets/heroku-mark-dark-rgb.svg"' in metadata
+    assert 'icon_large: "./assets/heroku-logo-dark-rgb.svg"' in metadata
+
+    marketplace = json.loads((ROOT / ".agents" / "plugins" / "marketplace.json").read_text())
+    entry = next(plugin for plugin in marketplace["plugins"] if plugin["name"] == "heroku-plugin")
+    assert entry["source"]["source"] == "local"
+    assert entry["source"]["path"] == "../.."
+
+
 def test_synced_skills_exist() -> None:
     skill_dirs = [path for path in (ROOT / "skills").iterdir() if path.is_dir()]
     assert skill_dirs

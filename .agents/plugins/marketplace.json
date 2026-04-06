@@ -1,0 +1,20 @@
+{
+  "name": "heroku-plugin-local",
+  "interface": {
+    "displayName": "Heroku Plugin Local"
+  },
+  "plugins": [
+    {
+      "name": "heroku-plugin",
+      "source": {
+        "source": "local",
+        "path": "../.."
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
