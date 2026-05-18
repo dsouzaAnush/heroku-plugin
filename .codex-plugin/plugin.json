@@ -17,8 +17,10 @@
     "longDescription": "Heroku platform plugin with official Heroku brand assets, synced Heroku skills, operational commands, and agent-friendly guidance for deployment, data services, and Salesforce integrations.",
     "developerName": "Anush Dsouza",
     "category": "Developer Tools",
-    "capabilities": ["Knowledge", "Write"],
+    "capabilities": ["Interactive", "Read", "Write"],
     "websiteURL": "https://github.com/dsouzaAnush/heroku-plugin",
+    "privacyPolicyURL": "https://www.heroku.com/policy/privacy",
+    "termsOfServiceURL": "https://www.heroku.com/policy/terms-of-service",
     "defaultPrompt": [
       "Review this Heroku app and tell me the safest next step.",
       "Use the right Heroku skill for this deployment or data task.",

@@ -1,87 +1,74 @@
 #!/usr/bin/env python3
-"""Build generated plugin skills from overlay.yaml + upstream skill content."""
+"""Validate the plugin-local skill mirror generated from heroku-skills."""
 
 from __future__ import annotations
 
 import argparse
-import shutil
+import re
 import sys
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
-UPSTREAM_COPY_DIRS = ("agents", "references", "scripts", "assets")
+FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---", re.DOTALL)
 
 
-def extract_skill_body(skill_path: Path) -> str:
-    raw = skill_path.read_text()
-    lines = raw.splitlines()
-    dash_count = 0
+def validate_skill(skill_dir: Path) -> tuple[str, str]:
+    skill_md = skill_dir / "SKILL.md"
+    if not skill_md.exists():
+        return skill_dir.name, "missing SKILL.md"
 
-    for index, line in enumerate(lines):
-        if line.strip() == "---":
-            dash_count += 1
-            if dash_count == 2:
-                return "\n".join(lines[index + 1 :]).lstrip("\n") + "\n"
-    return raw if raw.endswith("\n") else raw + "\n"
+    nested_skill_files = [
+        path
+        for path in skill_dir.rglob("SKILL.md")
+        if path != skill_md
+    ]
+    if nested_skill_files:
+        nested = ", ".join(str(path.relative_to(skill_dir)) for path in nested_skill_files)
+        return skill_dir.name, f"nested SKILL.md files: {nested}"
 
+    match = FRONTMATTER_RE.match(skill_md.read_text())
+    if not match:
+        return skill_dir.name, "invalid frontmatter"
 
-def build_skill(skill_dir: Path, check: bool = False) -> tuple[str, str]:
-    overlay_path = skill_dir / "overlay.yaml"
-    upstream_dir = skill_dir / "upstream"
-    upstream_skill_path = upstream_dir / "SKILL.md"
-    output_path = skill_dir / "SKILL.md"
+    frontmatter = match.group(1)
+    for required_key in ("name:", "description:"):
+        if required_key not in frontmatter:
+            return skill_dir.name, f"missing frontmatter {required_key}"
 
-    overlay = overlay_path.read_text().rstrip() + "\n"
-    body = extract_skill_body(upstream_skill_path)
-    merged = f"---\n{overlay}---\n\n{body}"
-    existing = output_path.read_text() if output_path.exists() else ""
+    if (skill_dir / "upstream").exists():
+        return skill_dir.name, "legacy upstream directory present"
+    if (skill_dir / "overlay.yaml").exists():
+        return skill_dir.name, "legacy overlay.yaml present"
 
-    if check and existing != merged:
-        return skill_dir.name, "stale"
-
-    if existing != merged:
-        output_path.write_text(merged)
-        status = "updated"
-    else:
-        status = "unchanged"
-
-    for directory in UPSTREAM_COPY_DIRS:
-        source_dir = upstream_dir / directory
-        dest_dir = skill_dir / directory
-        if dest_dir.exists():
-            shutil.rmtree(dest_dir)
-        if source_dir.exists():
-            shutil.copytree(source_dir, dest_dir)
-
-    return skill_dir.name, status
+    return skill_dir.name, "ok"
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Fail if any built skill is stale")
+    parser.add_argument("--check", action="store_true", help="Fail if any mirrored skill is invalid")
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    statuses: list[tuple[str, str]] = []
-    for skill_dir in sorted(path for path in SKILLS_DIR.iterdir() if path.is_dir()):
-        overlay = skill_dir / "overlay.yaml"
-        upstream = skill_dir / "upstream" / "SKILL.md"
-        if overlay.exists() and upstream.exists():
-            statuses.append(build_skill(skill_dir, check=args.check))
+    statuses = [
+        validate_skill(skill_dir)
+        for skill_dir in sorted(path for path in SKILLS_DIR.iterdir() if path.is_dir())
+    ]
 
-    stale = [name for name, status in statuses if status == "stale"]
+    failures = [(name, status) for name, status in statuses if status != "ok"]
     for name, status in statuses:
-        print(f"{status:9s} {name}")
+        print(f"{status:28s} {name}")
 
-    if stale:
-        print(f"\nStale built skills: {', '.join(stale)}")
+    if failures and args.check:
+        print(
+            "\nInvalid mirrored skills: "
+            + ", ".join(f"{name} ({status})" for name, status in failures)
+        )
         sys.exit(1)
 
 
 if __name__ == "__main__":
     main()
-

@@ -15,35 +15,33 @@ This repo follows the same high-level split used by mature plugin ecosystems:
 ```text
 .plugin/              Generic plugin metadata
 .codex-plugin/        Codex manifest for local/plugin installs
+.claude-plugin/       Claude Code plugin manifest
+.cursor/rules/        Cursor Project Rules entry point
+.mcp.json             Optional Claude Code MCP wiring for heroku-code-mcp
 assets/               Official Heroku logo assets for plugin clients
 agents/               Specialist agent prompts
 commands/             Slash-command style workflows
 hooks/                Lightweight plugin hook config and scripts
 scripts/              Sync, build, and validation tooling
-skills/               Synced Heroku skills with overlay + upstream structure
+skills/               Direct mirror of portable Heroku skills
 tests/                Plugin repo tests
 heroku.md             Shared Heroku platform conventions and mental model
 ```
 
 ## Skill sync model
 
-Each skill in this repo uses an overlay plus upstream layout:
+Each skill in this repo is a direct mirror of `../heroku-skills/skills/<skill-name>/`:
 
 ```text
 skills/<skill-name>/
-├── overlay.yaml
-├── upstream/
-│   ├── SKILL.md
-│   ├── agents/
-│   ├── references/
-│   ├── scripts/
-│   └── assets/
-└── SKILL.md
+├── SKILL.md
+├── agents/
+├── references/
+├── scripts/
+└── assets/
 ```
 
-- `overlay.yaml` is plugin-owned metadata
-- `upstream/` is copied from `../heroku-skills/skills/<skill-name>/`
-- `SKILL.md` is generated from the overlay frontmatter plus the upstream skill body
+The plugin intentionally avoids nested `upstream/SKILL.md` copies so Codex, Claude, and other recursive skill scanners only discover one copy of each skill.
 
 ## Commands
 
@@ -72,6 +70,20 @@ python3 -m pip install -r requirements-dev.txt
 python3 -m pytest -q
 ```
 
+## Agent compatibility
+
+Codex can load this repo through `.codex-plugin/plugin.json` and the local marketplace file at `.agents/plugins/marketplace.json`.
+
+Claude Code can load this repo directly as a plugin:
+
+```bash
+claude --plugin-dir /path/to/heroku-plugin
+```
+
+Claude Code should show plugin `heroku`, namespaced skills such as `heroku:deploy-to-heroku`, and optional MCP server `plugin:heroku:heroku-code-mcp` when the companion `heroku-code-mcp` HTTP server is running at `http://127.0.0.1:3333/mcp`.
+
+Cursor can use the bundled project rule by copying or symlinking `.cursor/rules/heroku-plugin.mdc` into a target project. Keep this repo's `skills/` directory available when Cursor should consult detailed Heroku workflows.
+
 ## Commands and agents
 
 The plugin ships with focused command docs for common Heroku tasks:
@@ -99,6 +111,8 @@ This repo includes the official Heroku wordmark and logo mark under [assets](/Us
 - [`assets`](assets)
 - [`.plugin/plugin.json`](.plugin/plugin.json)
 - [`.codex-plugin/plugin.json`](.codex-plugin/plugin.json)
+- [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json)
+- [`.cursor/rules/heroku-plugin.mdc`](.cursor/rules/heroku-plugin.mdc)
 
 The synced skills also vendor per-skill copies of the same official assets so skill-aware clients can render them from each skill directory.
 

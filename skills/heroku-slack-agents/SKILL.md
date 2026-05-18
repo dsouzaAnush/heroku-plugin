@@ -1,17 +1,7 @@
 ---
 name: heroku-slack-agents
+description: Build and deploy Slack agents and bots on Heroku with an inspection-first workflow. Use when the agent needs to review or deploy a Slack Bolt for JavaScript app on Heroku, choose between HTTP Request URLs and Socket Mode, prepare a Procfile and env vars, configure Slack app manifests or request URLs, or verify Slack bot operations on Heroku.
 description: Build and deploy Slack Bolt for JavaScript or TypeScript agents on Heroku with an inspection-first workflow. Use when the agent needs to review or deploy a Slack Bolt JS or TS app on Heroku, choose between HTTP Request URLs and Socket Mode, prepare a Procfile and env vars, configure Slack app manifests or request URLs, or verify Slack bot operations on Heroku.
-plugin: heroku-plugin
-upstream_repo: https://github.com/dsouzaAnush/heroku-skills
-upstream_path: skills/heroku-slack-agents
-path_patterns:
-  - "**/Procfile"
-  - "**/app.json"
-  - "**/heroku.yml"
-tags:
-  - heroku
-  - slack
-  - agents
 ---
 
 # Heroku Slack Agents
