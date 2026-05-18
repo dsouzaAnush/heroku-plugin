@@ -1,0 +1,24 @@
+{
+  "name": "heroku",
+  "version": "0.2.0",
+  "description": "Heroku platform skills, commands, hooks, and optional Heroku Code MCP wiring for Claude Code.",
+  "author": {
+    "name": "Anush Dsouza",
+    "url": "https://github.com/dsouzaAnush"
+  },
+  "homepage": "https://github.com/dsouzaAnush/heroku-plugin",
+  "repository": "https://github.com/dsouzaAnush/heroku-plugin",
+  "license": "MIT",
+  "keywords": [
+    "heroku",
+    "skills",
+    "claude-code",
+    "mcp",
+    "deployment",
+    "postgres",
+    "salesforce",
+    "slack"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

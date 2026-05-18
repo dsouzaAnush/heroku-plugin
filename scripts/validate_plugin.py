@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate plugin manifests, synced skills, and generated build outputs."""
+"""Validate plugin manifests, synced skills, and cross-agent entry points."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def validate_manifest(path: Path) -> None:
     if payload.get("hooks") != "./hooks/hooks.json":
         raise RuntimeError(f"{path}: hooks must be ./hooks/hooks.json")
     interface = payload.get("interface", {})
-    for field in ("brandColor", "composerIcon", "logo"):
+    for field in ("brandColor", "composerIcon", "logo", "privacyPolicyURL", "termsOfServiceURL"):
         if field not in interface:
             raise RuntimeError(f"{path}: missing interface.{field}")
     for asset_field in ("composerIcon", "logo"):
@@ -89,15 +89,16 @@ def validate_skills() -> None:
         raise RuntimeError("skills/: no synced skills found")
 
     for skill_dir in skill_dirs:
-        overlay = skill_dir / "overlay.yaml"
-        upstream = skill_dir / "upstream" / "SKILL.md"
         built = skill_dir / "SKILL.md"
-        if not overlay.exists():
-            raise RuntimeError(f"{skill_dir}: missing overlay.yaml")
-        if not upstream.exists():
-            raise RuntimeError(f"{skill_dir}: missing upstream/SKILL.md")
         if not built.exists():
-            raise RuntimeError(f"{skill_dir}: missing generated SKILL.md")
+            raise RuntimeError(f"{skill_dir}: missing SKILL.md")
+        nested_skill_files = [path for path in skill_dir.rglob("SKILL.md") if path != built]
+        if nested_skill_files:
+            nested = ", ".join(str(path.relative_to(skill_dir)) for path in nested_skill_files)
+            raise RuntimeError(f"{skill_dir}: nested SKILL.md files confuse agent discovery: {nested}")
+        for legacy_path in ("overlay.yaml", "upstream"):
+            if (skill_dir / legacy_path).exists():
+                raise RuntimeError(f"{skill_dir}: legacy {legacy_path} should not be present in the plugin mirror")
         for asset_name in ("heroku-mark-dark-rgb.svg", "heroku-logo-dark-rgb.svg"):
             asset_path = skill_dir / "assets" / asset_name
             if not asset_path.exists():
@@ -157,6 +158,50 @@ def validate_hooks() -> None:
                         raise RuntimeError(f"hooks/hooks.json: missing hook target {target}")
 
 
+def validate_claude_plugin() -> None:
+    manifest_path = ROOT / ".claude-plugin" / "plugin.json"
+    if not manifest_path.exists():
+        raise RuntimeError(".claude-plugin/plugin.json: missing Claude plugin manifest")
+
+    manifest = json.loads(manifest_path.read_text())
+    if manifest.get("name") != "heroku":
+        raise RuntimeError(".claude-plugin/plugin.json: name must be heroku for concise Claude skill namespaces")
+    if manifest.get("skills") != "./skills/":
+        raise RuntimeError(".claude-plugin/plugin.json: skills must be ./skills/")
+    if manifest.get("mcpServers") != "./.mcp.json":
+        raise RuntimeError(".claude-plugin/plugin.json: mcpServers must be ./.mcp.json")
+    if "interface" in manifest:
+        raise RuntimeError(".claude-plugin/plugin.json: interface is Codex-specific and should not be present")
+
+    mcp_path = ROOT / ".mcp.json"
+    if not mcp_path.exists():
+        raise RuntimeError(".mcp.json: missing Claude MCP configuration")
+    mcp = json.loads(mcp_path.read_text())
+    server = mcp.get("mcpServers", {}).get("heroku-code-mcp")
+    if not server:
+        raise RuntimeError(".mcp.json: missing heroku-code-mcp server")
+    if server.get("type") != "http":
+        raise RuntimeError(".mcp.json: heroku-code-mcp must use HTTP transport")
+    if server.get("url") != "http://127.0.0.1:3333/mcp":
+        raise RuntimeError(".mcp.json: heroku-code-mcp must point at http://127.0.0.1:3333/mcp")
+
+
+def validate_cursor_rules() -> None:
+    rule_path = ROOT / ".cursor" / "rules" / "heroku-plugin.mdc"
+    if not rule_path.exists():
+        raise RuntimeError(".cursor/rules/heroku-plugin.mdc: missing Cursor Project Rule")
+    rule_text = rule_path.read_text()
+    if not rule_text.startswith("---\n"):
+        raise RuntimeError(".cursor/rules/heroku-plugin.mdc: missing MDC frontmatter")
+    frontmatter = rule_text.split("---", 2)[1]
+    if "description:" not in frontmatter:
+        raise RuntimeError(".cursor/rules/heroku-plugin.mdc: missing description")
+    if "alwaysApply: false" not in frontmatter:
+        raise RuntimeError(".cursor/rules/heroku-plugin.mdc: should be agent-requested")
+    if "skills/<skill-name>/SKILL.md" not in rule_text:
+        raise RuntimeError(".cursor/rules/heroku-plugin.mdc: should reference bundled skills")
+
+
 def main() -> None:
     validate_manifest(ROOT / ".plugin" / "plugin.json")
     validate_manifest(ROOT / ".codex-plugin" / "plugin.json")
@@ -166,6 +211,8 @@ def main() -> None:
     validate_commands()
     validate_agents()
     validate_hooks()
+    validate_claude_plugin()
+    validate_cursor_rules()
     subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "build_skills.py"), "--check"],
         check=True,

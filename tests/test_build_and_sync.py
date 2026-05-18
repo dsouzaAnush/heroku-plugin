@@ -48,7 +48,8 @@ def test_sync_skills_can_populate_a_minimal_temp_plugin(tmp_path: Path) -> None:
     built_skill = plugin_root / "skills" / "demo-skill" / "SKILL.md"
     assert built_skill.exists()
     built_text = built_skill.read_text()
-    assert "plugin: heroku-plugin" in built_text
+    assert "name: demo-skill" in built_text
     assert "# Demo" in built_text
-    assert (plugin_root / "skills" / "demo-skill" / "upstream" / "SKILL.md").exists()
-
+    assert (plugin_root / "skills" / "demo-skill" / "agents" / "openai.yaml").exists()
+    assert not (plugin_root / "skills" / "demo-skill" / "upstream").exists()
+    assert not (plugin_root / "skills" / "demo-skill" / "overlay.yaml").exists()

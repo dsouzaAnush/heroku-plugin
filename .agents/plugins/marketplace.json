@@ -1,7 +1,7 @@
 {
-  "name": "heroku-plugin-local",
+  "name": "heroku-plugin",
   "interface": {
-    "displayName": "Heroku Plugin Local"
+    "displayName": "Heroku Plugin"
   },
   "plugins": [
     {

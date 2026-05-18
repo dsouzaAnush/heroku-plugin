@@ -1,3 +1,7 @@
+---
+description: Shared Heroku command conventions for read-only-first inspection, planning, verification, and summary structure.
+---
+
 # Command Conventions
 
 Every command in this plugin should include these sections:
@@ -33,4 +37,3 @@ Every command in this plugin should include these sections:
 ## Next Steps
 
 - suggest the next logical follow-up or risk check
-
