@@ -74,7 +74,7 @@ python3 -m pytest -q
 
 ## Agent compatibility
 
-### Claude Code
+### <img src="https://claude.com/favicon.ico" alt="Claude Code" height="22" /> Claude Code
 
 Install from GitHub as a Claude plugin marketplace:
 
@@ -89,16 +89,18 @@ Claude Code should show plugin `heroku`, namespaced skills such as `heroku:deplo
 For one-off Claude Code sessions, load the repo directly:
 
 ```bash
-claude --plugin-dir /path/to/heroku-plugin
+git clone https://github.com/dsouzaAnush/heroku-plugin.git
+cd heroku-plugin
+claude --plugin-dir .
 ```
 
 Validate before submission:
 
 ```bash
-claude plugin validate /path/to/heroku-plugin
+claude plugin validate .
 ```
 
-### Codex
+### <img src="https://upload.wikimedia.org/wikipedia/commons/9/97/OpenAI_logo_2025.svg" alt="OpenAI Codex" height="22" /> Codex
 
 Install the GitHub marketplace and enable the plugin:
 
@@ -115,12 +117,13 @@ enabled = true
 
 Codex loads the plugin through `.codex-plugin/plugin.json`; the marketplace metadata used by local installs lives at `.agents/plugins/marketplace.json`.
 
-### Cursor
+### <img src="https://cursor.com/favicon.ico" alt="Cursor" height="22" /> Cursor
 
 Load the repo as a local Cursor plugin:
 
 ```bash
-cursor agent --plugin-dir /path/to/heroku-plugin
+git clone https://github.com/dsouzaAnush/heroku-plugin.git
+cursor agent --plugin-dir heroku-plugin
 ```
 
 Cursor plugin metadata lives at `.cursor-plugin/plugin.json`; the root `.cursor-plugin/marketplace.json` lets the repo also act as a single-plugin marketplace checkout.
