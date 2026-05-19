@@ -1,7 +1,7 @@
 {
   "name": "heroku",
   "displayName": "Heroku",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Heroku platform skills and workflows for deployment, app operations, data services, and Salesforce integrations.",
   "author": {
     "name": "Anush Dsouza",

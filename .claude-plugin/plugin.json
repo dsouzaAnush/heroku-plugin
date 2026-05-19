@@ -1,6 +1,6 @@
 {
   "name": "heroku",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Heroku platform skills, commands, hooks, and optional Heroku Code MCP wiring for Claude Code.",
   "author": {
     "name": "Anush Dsouza",

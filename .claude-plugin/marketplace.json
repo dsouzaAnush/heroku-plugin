@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "heroku-plugin",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Heroku platform plugins and skills for Claude Code.",
   "owner": {
     "name": "Anush Dsouza"

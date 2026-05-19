@@ -1,0 +1,17 @@
+{
+  "name": "heroku-plugin-marketplace",
+  "owner": {
+    "name": "Anush Dsouza",
+    "url": "https://github.com/dsouzaAnush"
+  },
+  "metadata": {
+    "description": "Heroku skills, rules, commands, and MCP wiring for Cursor agents."
+  },
+  "plugins": [
+    {
+      "name": "heroku",
+      "source": ".",
+      "description": "Heroku platform skills and workflows for deployment, app operations, data services, and Salesforce integrations."
+    }
+  ]
+}

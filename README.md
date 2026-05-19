@@ -16,9 +16,10 @@ This repo follows the same high-level split used by mature plugin ecosystems:
 .plugin/              Generic plugin metadata
 .codex-plugin/        Codex manifest for local/plugin installs
 .claude-plugin/       Claude Code plugin and marketplace manifests
-.cursor-plugin/       Cursor plugin manifest
+.cursor-plugin/       Cursor plugin and marketplace manifests
 .cursor/rules/        Cursor Project Rules entry point
 .mcp.json             Optional Claude Code MCP wiring for heroku-code-mcp
+mcp.json              Cursor MCP wiring for heroku-code-mcp
 assets/               Official Heroku logo assets for plugin clients
 agents/               Specialist agent prompts
 commands/             Slash-command style workflows
@@ -73,30 +74,77 @@ python3 -m pytest -q
 
 ## Agent compatibility
 
-Codex can load this repo through `.codex-plugin/plugin.json` and the local marketplace file at `.agents/plugins/marketplace.json`.
+### Claude Code
 
-Claude Code can install the published GitHub repo as a marketplace, then install the `heroku` plugin:
+Install from GitHub as a Claude plugin marketplace:
 
 ```bash
 claude plugin marketplace add dsouzaAnush/heroku-plugin
 claude plugin install heroku@heroku-plugin
+claude plugin enable heroku@heroku-plugin
 ```
 
 Claude Code should show plugin `heroku`, namespaced skills such as `heroku:deploy-to-heroku`, and optional MCP server `plugin:heroku:heroku-code-mcp` when the companion `heroku-code-mcp` HTTP server is running at `http://127.0.0.1:3333/mcp`.
 
-For one-off Claude Code sessions, the repo can also be loaded directly:
+For one-off Claude Code sessions, load the repo directly:
 
 ```bash
 claude --plugin-dir /path/to/heroku-plugin
 ```
 
-Cursor can load the repo as a local plugin:
+Validate before submission:
+
+```bash
+claude plugin validate /path/to/heroku-plugin
+```
+
+### Codex
+
+Install the GitHub marketplace and enable the plugin:
+
+```bash
+codex plugin marketplace add dsouzaAnush/heroku-plugin --ref main
+```
+
+Then enable `heroku-plugin@heroku-plugin` in the Codex Plugins tab, or add this to `~/.codex/config.toml`:
+
+```toml
+[plugins."heroku-plugin@heroku-plugin"]
+enabled = true
+```
+
+Codex loads the plugin through `.codex-plugin/plugin.json`; the marketplace metadata used by local installs lives at `.agents/plugins/marketplace.json`.
+
+### Cursor
+
+Load the repo as a local Cursor plugin:
 
 ```bash
 cursor agent --plugin-dir /path/to/heroku-plugin
 ```
 
+Cursor plugin metadata lives at `.cursor-plugin/plugin.json`; the root `.cursor-plugin/marketplace.json` lets the repo also act as a single-plugin marketplace checkout.
+
 For project-level Cursor distribution, copy or symlink `.cursor/rules/heroku-plugin.mdc` into a target project and keep this repo's `skills/` directory available when Cursor should consult detailed Heroku workflows.
+
+Add live Heroku API tools by copying `mcp.json` into `~/.cursor/mcp.json` or a project-local `.cursor/mcp.json` after starting `heroku-code-mcp` on `http://127.0.0.1:3333/mcp`.
+
+## Publish and submit
+
+The GitHub repo is the distribution source for Codex, Claude Code, and local Cursor installs. Before submitting to marketplaces:
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 scripts/validate_plugin.py
+python3 -m pytest -q
+claude plugin validate .
+```
+
+Submission paths:
+
+- Claude: submit this public GitHub repo after `claude plugin validate .` passes.
+- Cursor: submit this repo or a marketplace fork that uses `.cursor-plugin/marketplace.json`.
+- Codex/OpenAI: distribute through the GitHub marketplace today; pair with `heroku-code-mcp` as the OpenAI remote MCP or ChatGPT app integration point.
 
 ## Commands and agents
 
@@ -120,7 +168,7 @@ The sync step currently vendors all skills from `heroku-skills`, including deplo
 
 ## Brand assets
 
-This repo includes the official Heroku wordmark and logo mark under [assets](/Users/anushdsouza/Developer/work/heroku-plugin/assets) and exposes them through the plugin manifests:
+This repo includes the official Heroku wordmark and logo mark under [`assets`](assets) and exposes them through the plugin manifests:
 
 - [`assets`](assets)
 - [`.plugin/plugin.json`](.plugin/plugin.json)
