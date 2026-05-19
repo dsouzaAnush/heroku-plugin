@@ -1,0 +1,113 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "heroku--v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Plugin version to package, without the leading v. Defaults to .plugin/plugin.json."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: github.repository == 'dsouzaAnush/heroku-plugin'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve release version
+        run: |
+          set -euo pipefail
+          MANIFEST_VERSION="$(python - <<'PY'
+          import json
+          print(json.load(open('.plugin/plugin.json'))['version'])
+          PY
+          )"
+
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            RELEASE_TAG="${GITHUB_REF_NAME}"
+            VERSION="${RELEASE_TAG#heroku--v}"
+          else
+            VERSION="${{ github.event.inputs.version }}"
+            if [[ -z "${VERSION}" ]]; then
+              VERSION="${MANIFEST_VERSION}"
+            fi
+            RELEASE_TAG="heroku--v${VERSION}"
+          fi
+
+          if [[ "${VERSION}" != "${MANIFEST_VERSION}" ]]; then
+            echo "::error::Release version ${VERSION} does not match .plugin/plugin.json version ${MANIFEST_VERSION}."
+            exit 1
+          fi
+
+          export VERSION
+          python - <<'PY'
+          import os
+          import json
+          from pathlib import Path
+
+          manifest_paths = [
+              Path('.plugin/plugin.json'),
+              Path('.codex-plugin/plugin.json'),
+              Path('.claude-plugin/plugin.json'),
+              Path('.cursor-plugin/plugin.json'),
+              Path('.claude-plugin/marketplace.json'),
+          ]
+          expected = os.environ['VERSION']
+          for path in manifest_paths:
+              actual = json.loads(path.read_text()).get('version')
+              if actual != expected:
+                  raise SystemExit(f'{path}: version {actual} does not match {expected}')
+          PY
+
+          echo "VERSION=${VERSION}" >> "${GITHUB_ENV}"
+          echo "RELEASE_TAG=${RELEASE_TAG}" >> "${GITHUB_ENV}"
+
+      - name: Install dev dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Run tests
+        run: python -m pytest -q
+
+      - name: Validate plugin repo
+        run: python scripts/validate_plugin.py
+
+      - name: Package plugin source
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          git archive --format=zip --prefix="heroku-plugin-${VERSION}/" HEAD -o "dist/heroku-plugin-${VERSION}.zip"
+
+      - name: Create or update GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          RELEASE_NOTES="Heroku Plugin ${VERSION}
+
+          This release is the GitHub distribution source for Claude Code, Codex, and Cursor.
+          Claude and Cursor marketplace submissions still require their review forms when publishing a new public listing."
+
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release edit "${RELEASE_TAG}" --title "Heroku Plugin ${VERSION}" --notes "${RELEASE_NOTES}"
+          else
+            gh release create "${RELEASE_TAG}" --title "Heroku Plugin ${VERSION}" --notes "${RELEASE_NOTES}"
+          fi
+
+          gh release upload "${RELEASE_TAG}" "dist/heroku-plugin-${VERSION}.zip" --clobber

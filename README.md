@@ -129,7 +129,13 @@ For project-level Cursor distribution, copy or symlink `.cursor/rules/heroku-plu
 
 Add live Heroku API tools by copying `mcp.json` into `~/.cursor/mcp.json` or a project-local `.cursor/mcp.json` after starting `heroku-code-mcp` on `http://127.0.0.1:3333/mcp`.
 
-## Publish and submit
+## CI/CD, Publish, and Submit
+
+This repo uses free GitHub Actions for public repositories:
+
+- `validate.yml` runs tests and plugin validation on PRs and pushes to `main`.
+- `release.yml` runs on `heroku--v*` tags, validates the plugin, packages a source zip, and creates or updates the GitHub Release.
+- Dependabot checks Python and GitHub Actions dependencies weekly.
 
 The GitHub repo is the distribution source for Codex, Claude Code, and local Cursor installs. Before submitting to marketplaces:
 
@@ -145,6 +151,15 @@ Submission paths:
 - Claude: submit this public GitHub repo after `claude plugin validate .` passes.
 - Cursor: submit this repo or a marketplace fork that uses `.cursor-plugin/marketplace.json`.
 - Codex/OpenAI: distribute through the GitHub marketplace today; pair with `heroku-code-mcp` as the OpenAI remote MCP or ChatGPT app integration point.
+
+Release a new public plugin package:
+
+```bash
+git tag heroku--v0.2.1
+git push origin heroku--v0.2.1
+```
+
+Marketplace review is still manual where the platform requires a form. The release workflow gives those submissions a stable GitHub URL and downloadable artifact.
 
 ## Commands and agents
 
