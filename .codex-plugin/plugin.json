@@ -1,6 +1,6 @@
 {
   "name": "heroku-plugin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Heroku platform plugin with synced Heroku skills, platform conventions, and operator workflows for deployment, data services, and Salesforce integrations.",
   "skills": "./skills/",
   "hooks": "./hooks/hooks.json",

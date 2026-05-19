@@ -1,6 +1,6 @@
 {
   "name": "heroku-plugin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Heroku platform plugin with synced Heroku skills, operational commands, platform conventions, and agent-friendly guidance for deployment, data services, Salesforce integrations, and app operations.",
   "author": {
     "name": "Anush Dsouza",

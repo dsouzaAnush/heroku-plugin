@@ -185,8 +185,34 @@ def validate_claude_plugin() -> None:
     if server.get("url") != "http://127.0.0.1:3333/mcp":
         raise RuntimeError(".mcp.json: heroku-code-mcp must point at http://127.0.0.1:3333/mcp")
 
+    marketplace_path = ROOT / ".claude-plugin" / "marketplace.json"
+    if not marketplace_path.exists():
+        raise RuntimeError(".claude-plugin/marketplace.json: missing Claude marketplace manifest")
+    marketplace = json.loads(marketplace_path.read_text())
+    if marketplace.get("name") != "heroku-plugin":
+        raise RuntimeError(".claude-plugin/marketplace.json: marketplace name must be heroku-plugin")
+    entry = next((plugin for plugin in marketplace.get("plugins", []) if plugin.get("name") == "heroku"), None)
+    if not entry:
+        raise RuntimeError(".claude-plugin/marketplace.json: missing heroku plugin entry")
+    if entry.get("source") != "./":
+        raise RuntimeError(".claude-plugin/marketplace.json: heroku source must be ./")
+
 
 def validate_cursor_rules() -> None:
+    manifest_path = ROOT / ".cursor-plugin" / "plugin.json"
+    if not manifest_path.exists():
+        raise RuntimeError(".cursor-plugin/plugin.json: missing Cursor plugin manifest")
+    manifest = json.loads(manifest_path.read_text())
+    if manifest.get("name") != "heroku":
+        raise RuntimeError(".cursor-plugin/plugin.json: name must be heroku")
+    if manifest.get("skills") != "skills":
+        raise RuntimeError(".cursor-plugin/plugin.json: skills must be skills")
+    if manifest.get("agents") != "agents":
+        raise RuntimeError(".cursor-plugin/plugin.json: agents must be agents")
+    logo = manifest.get("logo")
+    if not logo or not (ROOT / logo).exists():
+        raise RuntimeError(".cursor-plugin/plugin.json: logo must point at an existing asset")
+
     rule_path = ROOT / ".cursor" / "rules" / "heroku-plugin.mdc"
     if not rule_path.exists():
         raise RuntimeError(".cursor/rules/heroku-plugin.mdc: missing Cursor Project Rule")

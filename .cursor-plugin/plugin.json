@@ -1,0 +1,29 @@
+{
+  "name": "heroku",
+  "displayName": "Heroku",
+  "version": "0.2.0",
+  "description": "Heroku platform skills and workflows for deployment, app operations, data services, and Salesforce integrations.",
+  "author": {
+    "name": "Anush Dsouza",
+    "url": "https://github.com/dsouzaAnush"
+  },
+  "homepage": "https://github.com/dsouzaAnush/heroku-plugin",
+  "repository": "https://github.com/dsouzaAnush/heroku-plugin",
+  "license": "MIT",
+  "keywords": [
+    "heroku",
+    "platform",
+    "deployment",
+    "postgres",
+    "redis",
+    "salesforce",
+    "applink",
+    "connect",
+    "slack",
+    "ops"
+  ],
+  "logo": "assets/heroku-mark-dark-rgb.svg",
+  "skills": "skills",
+  "agents": "agents",
+  "commands": "commands"
+}

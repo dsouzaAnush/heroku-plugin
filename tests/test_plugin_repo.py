@@ -13,6 +13,8 @@ def test_plugin_manifest_exists() -> None:
     plugin_manifest = json.loads((ROOT / ".plugin" / "plugin.json").read_text())
     codex_manifest = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text())
     claude_manifest = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())
+    claude_marketplace = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())
+    cursor_manifest = json.loads((ROOT / ".cursor-plugin" / "plugin.json").read_text())
 
     assert plugin_manifest["name"] == "heroku-plugin"
     assert codex_manifest["skills"] == "./skills/"
@@ -23,6 +25,12 @@ def test_plugin_manifest_exists() -> None:
     assert claude_manifest["skills"] == "./skills/"
     assert claude_manifest["mcpServers"] == "./.mcp.json"
     assert "interface" not in claude_manifest
+    assert claude_marketplace["name"] == "heroku-plugin"
+    assert claude_marketplace["plugins"][0]["name"] == "heroku"
+    assert claude_marketplace["plugins"][0]["source"] == "./"
+    assert cursor_manifest["name"] == "heroku"
+    assert cursor_manifest["skills"] == "skills"
+    assert cursor_manifest["agents"] == "agents"
     assert plugin_manifest["interface"]["logo"] == "./assets/heroku-logo-dark-rgb.svg"
     assert plugin_manifest["interface"]["composerIcon"] == "./assets/heroku-mark-dark-rgb.svg"
     assert codex_manifest["interface"]["privacyPolicyURL"]

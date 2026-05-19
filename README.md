@@ -15,7 +15,8 @@ This repo follows the same high-level split used by mature plugin ecosystems:
 ```text
 .plugin/              Generic plugin metadata
 .codex-plugin/        Codex manifest for local/plugin installs
-.claude-plugin/       Claude Code plugin manifest
+.claude-plugin/       Claude Code plugin and marketplace manifests
+.cursor-plugin/       Cursor plugin manifest
 .cursor/rules/        Cursor Project Rules entry point
 .mcp.json             Optional Claude Code MCP wiring for heroku-code-mcp
 assets/               Official Heroku logo assets for plugin clients
@@ -74,15 +75,28 @@ python3 -m pytest -q
 
 Codex can load this repo through `.codex-plugin/plugin.json` and the local marketplace file at `.agents/plugins/marketplace.json`.
 
-Claude Code can load this repo directly as a plugin:
+Claude Code can install the published GitHub repo as a marketplace, then install the `heroku` plugin:
+
+```bash
+claude plugin marketplace add dsouzaAnush/heroku-plugin
+claude plugin install heroku@heroku-plugin
+```
+
+Claude Code should show plugin `heroku`, namespaced skills such as `heroku:deploy-to-heroku`, and optional MCP server `plugin:heroku:heroku-code-mcp` when the companion `heroku-code-mcp` HTTP server is running at `http://127.0.0.1:3333/mcp`.
+
+For one-off Claude Code sessions, the repo can also be loaded directly:
 
 ```bash
 claude --plugin-dir /path/to/heroku-plugin
 ```
 
-Claude Code should show plugin `heroku`, namespaced skills such as `heroku:deploy-to-heroku`, and optional MCP server `plugin:heroku:heroku-code-mcp` when the companion `heroku-code-mcp` HTTP server is running at `http://127.0.0.1:3333/mcp`.
+Cursor can load the repo as a local plugin:
 
-Cursor can use the bundled project rule by copying or symlinking `.cursor/rules/heroku-plugin.mdc` into a target project. Keep this repo's `skills/` directory available when Cursor should consult detailed Heroku workflows.
+```bash
+cursor agent --plugin-dir /path/to/heroku-plugin
+```
+
+For project-level Cursor distribution, copy or symlink `.cursor/rules/heroku-plugin.mdc` into a target project and keep this repo's `skills/` directory available when Cursor should consult detailed Heroku workflows.
 
 ## Commands and agents
 
@@ -112,6 +126,7 @@ This repo includes the official Heroku wordmark and logo mark under [assets](/Us
 - [`.plugin/plugin.json`](.plugin/plugin.json)
 - [`.codex-plugin/plugin.json`](.codex-plugin/plugin.json)
 - [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json)
+- [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json)
 - [`.cursor/rules/heroku-plugin.mdc`](.cursor/rules/heroku-plugin.mdc)
 
 The synced skills also vendor per-skill copies of the same official assets so skill-aware clients can render them from each skill directory.
